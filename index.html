@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Portfolio</title>
+  <style>
+    :root {
+      --neon-pink: #ff4fd8;
+      --neon-cyan: #45e9ff;
+      --neon-violet: #8d6bff;
+      --frame-radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 79, 216, 0.16), transparent 28%),
+        radial-gradient(circle at 82% 14%, rgba(69, 233, 255, 0.13), transparent 24%),
+        radial-gradient(circle at 50% 84%, rgba(141, 107, 255, 0.16), transparent 34%),
+        linear-gradient(135deg, #090712 0%, #140d21 48%, #0a1020 100%);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background:
+        repeating-linear-gradient(
+          120deg,
+          transparent 0 28px,
+          rgba(255, 255, 255, 0.05) 29px,
+          transparent 30px 58px
+        );
+      animation: bgMove 16s linear infinite;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes bgMove {
+      from { transform: translate3d(-2%, -1%, 0); }
+      to { transform: translate3d(2%, 1%, 0); }
+    }
+
+    .page {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(30px, calc(20px + env(safe-area-inset-bottom)))
+        max(10px, env(safe-area-inset-left));
+    }
+
+    .cover {
+      z-index: 20;
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.05), transparent 38%),
+        rgba(3, 5, 11, 0.30);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .cover.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .slideshow {
+      z-index: 5;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(1.014);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(30px, calc(20px + env(safe-area-inset-bottom)))
+        max(10px, env(safe-area-inset-left));
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+      z-index: 2;
+    }
+
+    .frame {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 360px;
+      height: 540px;
+      border-radius: var(--frame-radius);
+      padding: 8px;
+      background:
+        linear-gradient(135deg,
+          rgba(255, 79, 216, 0.96) 0%,
+          rgba(141, 107, 255, 0.96) 45%,
+          rgba(69, 233, 255, 0.96) 100%);
+      box-shadow:
+        0 0 14px rgba(255, 79, 216, 0.56),
+        0 0 28px rgba(69, 233, 255, 0.34),
+        0 0 44px rgba(141, 107, 255, 0.26);
+      animation: neonPulse 1.25s linear infinite;
+      transition: width 0.8s ease, height 0.8s ease;
+    }
+
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 2px;
+      background:
+        linear-gradient(135deg,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.14),
+          rgba(255, 255, 255, 0.85));
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+              mask-composite: exclude;
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes neonPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 12px rgba(255, 79, 216, 0.50),
+          0 0 24px rgba(69, 233, 255, 0.28),
+          0 0 40px rgba(141, 107, 255, 0.24);
+        filter: brightness(0.98);
+      }
+
+      50% {
+        box-shadow:
+          0 0 18px rgba(255, 79, 216, 0.82),
+          0 0 36px rgba(69, 233, 255, 0.52),
+          0 0 60px rgba(141, 107, 255, 0.36);
+        filter: brightness(1.07);
+      }
+    }
+
+    .image-shell,
+    .cover-shell {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: calc(var(--frame-radius) - 9px);
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+
+    .main-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      object-position: center center;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: saturate(1.03) contrast(1.01);
+      background: transparent;
+    }
+
+    .cover-frame {
+      width: 360px;
+      height: 640px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100dvh - 58px);
+      aspect-ratio: 9 / 16;
+    }
+
+    .cover-shell {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 79, 216, 0.18), transparent 32%),
+        radial-gradient(circle at 50% 70%, rgba(69, 233, 255, 0.12), transparent 36%),
+        linear-gradient(160deg, rgba(7, 8, 18, 0.98), rgba(22, 12, 34, 0.96));
+      position: relative;
+      isolation: isolate;
+    }
+
+    .cover-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.26;
+      background:
+        repeating-linear-gradient(
+          115deg,
+          transparent 0 24px,
+          rgba(255, 255, 255, 0.06) 25px,
+          transparent 26px 54px
+        );
+      animation: coverLines 12s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes coverLines {
+      from { transform: translateY(-2%); }
+      to { transform: translateY(2%); }
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      align-content: center;
+      justify-content: center;
+      align-items: center;
+      justify-items: center;
+      gap: 18px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .cover-title {
+      margin: 0;
+      max-width: 92%;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(1.25rem, 6.2vw, 2.35rem);
+      letter-spacing: 0.055em;
+      line-height: 1.05;
+      white-space: nowrap;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.22),
+        0 0 14px rgba(255, 79, 216, 0.44),
+        0 0 28px rgba(69, 233, 255, 0.24);
+    }
+
+    .enter-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.065em;
+      text-transform: uppercase;
+      background:
+        linear-gradient(135deg, rgba(255, 79, 216, 0.95), rgba(141, 107, 255, 0.95) 55%, rgba(69, 233, 255, 0.95));
+      box-shadow:
+        0 0 18px rgba(255, 79, 216, 0.44),
+        0 0 34px rgba(69, 233, 255, 0.24),
+        0 10px 24px rgba(0, 0, 0, 0.30);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .enter-btn:hover,
+    .enter-btn:focus-visible {
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.06);
+      outline: none;
+    }
+
+    .slideshow {
+      cursor: pointer;
+    }
+
+    body.paused .slide.active .frame {
+      animation-play-state: paused;
+      filter: brightness(0.88);
+    }
+
+    footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 30;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 11px;
+      line-height: 1;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.82);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    @supports not (height: 100dvh) {
+      .cover-frame {
+        max-height: calc(100vh - 58px);
+      }
+    }
+
+    @media (max-width: 700px) {
+      :root {
+        --frame-radius: 20px;
+      }
+
+      .page,
+      .slide {
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(7px, env(safe-area-inset-right))
+          max(26px, calc(18px + env(safe-area-inset-bottom)))
+          max(7px, env(safe-area-inset-left));
+      }
+
+      .frame {
+        padding: 7px;
+      }
+
+      .enter-btn {
+        width: auto;
+        max-width: min(76vw, 220px);
+        padding: 10px 16px;
+        font-size: 0.68rem;
+      }
+
+      .cover-title {
+        font-size: clamp(1.1rem, 6vw, 1.9rem);
+        letter-spacing: 0.045em;
+      }
+
+      .slideshow {
+      cursor: pointer;
+    }
+
+    body.paused .slide.active .frame {
+      animation-play-state: paused;
+      filter: brightness(0.88);
+    }
+
+    footer {
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      .frame,
+      .cover-shell::before {
+        animation: none !important;
+      }
+
+      .cover,
+      .slide,
+      .frame {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="page cover" id="coverPage" aria-label="Cover page">
+    <div class="frame cover-frame" id="coverFrame">
+      <div class="cover-shell">
+        <div class="cover-content">
+          <h1 class="cover-title">Portfolio</h1>
+          <button class="enter-btn" id="enterBtn" type="button">Start / Enter</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="page slideshow" id="slideshow" aria-label="Portfolio slideshow"></main>
+
+  <footer>Panagiotis Domvros, 2026</footer>
+
+  <audio id="bgAudio" preload="auto" loop>
+    <source src="audio.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const IMAGES = ["1.png", "2.png", "3.png", "4.png", "5.png", "6.png", "7.png", "8.png", "10.png", "11.png", "12.png", "13.png", "14.png", "15.png", "16.png", "17.png", "18.png"];
+    const IMAGE_COUNT = IMAGES.length;
+    const SLIDE_DURATION = 8000;
+    const START_VOLUME = 0.9;
+
+    const coverPage = document.getElementById("coverPage");
+    const coverFrame = document.getElementById("coverFrame");
+    const enterBtn = document.getElementById("enterBtn");
+    const slideshow = document.getElementById("slideshow");
+    const audio = document.getElementById("bgAudio");
+
+    let slides = [];
+    let current = 0;
+    let timer = null;
+    let fadeTimer = null;
+    let started = false;
+    let paused = false;
+    let remainingTime = SLIDE_DURATION;
+    let slideStartedAt = 0;
+
+    function availableSize() {
+      const footerSpace = window.innerWidth <= 700 ? 50 : 58;
+      return {
+        width: Math.max(240, window.innerWidth - 20),
+        height: Math.max(320, window.innerHeight - footerSpace)
+      };
+    }
+
+    function fitFrameToRatio(frame, ratio) {
+      const available = availableSize();
+      const style = window.getComputedStyle(frame);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+      const maxInnerWidth = Math.max(120, available.width - padX);
+      const maxInnerHeight = Math.max(160, available.height - padY);
+
+      let innerWidth = maxInnerWidth;
+      let innerHeight = innerWidth / ratio;
+
+      if (innerHeight > maxInnerHeight) {
+        innerHeight = maxInnerHeight;
+        innerWidth = innerHeight * ratio;
+      }
+
+      frame.style.width = `${Math.round(innerWidth + padX)}px`;
+      frame.style.height = `${Math.round(innerHeight + padY)}px`;
+    }
+
+    function fitCover() {
+      fitFrameToRatio(coverFrame, 9 / 16);
+    }
+
+    function buildSlides() {
+      IMAGES.forEach((filename, index) => {
+        const slide = document.createElement("section");
+        slide.className = "slide";
+
+        const frame = document.createElement("div");
+        frame.className = "frame";
+
+        const shell = document.createElement("div");
+        shell.className = "image-shell";
+
+        const img = document.createElement("img");
+        img.className = "main-img";
+        img.src = filename;
+        img.alt = `Portfolio image ${index + 1}`;
+        img.loading = index === 0 ? "eager" : "lazy";
+
+        img.addEventListener("load", () => {
+          const ratio = img.naturalWidth / img.naturalHeight;
+          slide.dataset.ratio = ratio;
+          fitFrameToRatio(frame, ratio);
+        });
+
+        img.addEventListener("error", () => {
+          slide.dataset.ratio = 9 / 16;
+          fitFrameToRatio(frame, 9 / 16);
+        });
+
+        shell.appendChild(img);
+        frame.appendChild(shell);
+        slide.appendChild(frame);
+        slideshow.appendChild(slide);
+        slides.push(slide);
+      });
+    }
+
+    function refitAllFrames() {
+      fitCover();
+
+      slides.forEach((slide) => {
+        const frame = slide.querySelector(".frame");
+        const ratio = Number(slide.dataset.ratio || 9 / 16);
+        fitFrameToRatio(frame, ratio);
+      });
+    }
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === index);
+      });
+
+      const activeFrame = slides[index]?.querySelector(".frame");
+      const ratio = Number(slides[index]?.dataset.ratio || 9 / 16);
+      if (activeFrame) fitFrameToRatio(activeFrame, ratio);
+
+      remainingTime = SLIDE_DURATION;
+      slideStartedAt = Date.now();
+
+      if (index === IMAGE_COUNT - 1) {
+        fadeAudioDuringLastImage();
+      }
+    }
+
+    function togglePause() {
+      if (!started) return;
+
+      paused = !paused;
+
+      if (paused) {
+        clearTimeout(timer);
+        clearInterval(fadeTimer);
+        remainingTime = Math.max(400, SLIDE_DURATION - (Date.now() - slideStartedAt));
+        audio.pause();
+        document.body.classList.add("paused");
+      } else {
+        slideStartedAt = Date.now() - (SLIDE_DURATION - remainingTime);
+        audio.play().catch(() => {});
+        timer = setTimeout(nextSlide, remainingTime);
+
+        if (current === IMAGE_COUNT - 1) {
+          fadeAudioDuringLastImage(remainingTime);
+        }
+
+        document.body.classList.remove("paused");
+      }
+    }
+
+    function nextSlide() {
+      if (paused) return;
+
+      if (current >= IMAGE_COUNT - 1) {
+        clearTimeout(timer);
+        return;
+      }
+
+      current += 1;
+      showSlide(current);
+      timer = setTimeout(nextSlide, SLIDE_DURATION);
+    }
+
+    function fadeAudioDuringLastImage(duration = SLIDE_DURATION) {
+      clearInterval(fadeTimer);
+
+      const startingVolume = audio.volume || START_VOLUME;
+      const steps = 64;
+      let step = 0;
+
+      fadeTimer = setInterval(() => {
+        if (paused) return;
+
+        step += 1;
+        audio.volume = Math.max(0, startingVolume * (1 - step / steps));
+
+        if (step >= steps) {
+          clearInterval(fadeTimer);
+          audio.pause();
+        }
+      }, duration / steps);
+    }
+
+    async function startPortfolio() {
+      if (started) return;
+      started = true;
+
+      coverPage.classList.add("hidden");
+      paused = false;
+      remainingTime = SLIDE_DURATION;
+      document.body.classList.remove("paused");
+      audio.volume = START_VOLUME;
+
+      try {
+        await audio.play();
+      } catch (error) {
+        // Browser audio restrictions are handled by the start button interaction.
+      }
+
+      showSlide(0);
+      timer = setTimeout(nextSlide, SLIDE_DURATION);
+    }
+
+    enterBtn.addEventListener("click", startPortfolio);
+
+    slideshow.addEventListener("click", togglePause);
+
+    document.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && !started) {
+        event.preventDefault();
+        startPortfolio();
+      }
+    });
+
+    window.addEventListener("resize", refitAllFrames);
+    window.addEventListener("orientationchange", () => setTimeout(refitAllFrames, 250));
+
+    buildSlides();
+    fitCover();
+  </script>
+</body>
+</html>
